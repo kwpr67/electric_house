@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAFE-HOME | Smart Electrical Safety</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f8;
+  --bg-grad:radial-gradient(1100px 520px at 85% -5%, rgba(16,185,129,.12), transparent 60%),
+            radial-gradient(900px 480px at 10% 0%, rgba(59,130,246,.09), transparent 55%),
+            #f1f5f9;
+  --panel:#ffffff;
+  --panel-soft:#f8fafc;
+  --ink:#0f172a;
+  --muted:#475569;
+  --subtle:#64748b;
+  --line:#e2e8f0;
+  --green:#059669;
+  --green-bright:#10b981;
+  --green-bg:#ecfdf5;
+  --green-ring:rgba(16,185,129,.22);
+  --amber:#b45309;
+  --amber-bg:#fffbeb;
+  --red:#dc2626;
+  --red-bg:#fef2f2;
+  --blue:#2563eb;
+  --blue-bg:#eff6ff;
+  --sidebar:#0b192c;
+  --sidebar-2:#132946;
+  --shadow:0 10px 28px -10px rgba(15,23,42,.08), 0 1px 3px rgba(15,23,42,.04);
+  --shadow-lg:0 22px 50px -16px rgba(15,23,42,.16);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--bg-grad);
+  font-family:"Plus Jakarta Sans","IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.num, .value, .table td:nth-child(2), .table td:nth-child(5), time{
+  font-variant-numeric:tabular-nums;
+}
+button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--green-bright);outline-offset:2px}
+
+.app{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{
+  width:264px;flex-shrink:0;
+  background:linear-gradient(180deg,var(--sidebar) 0%,#081220 100%);
+  color:#dce7f3;
+  padding:24px 16px;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+  border-right:1px solid rgba(255,255,255,.06);
+}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 26px}
+.brandmark{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg,#34d399,#059669);
+  display:grid;place-items:center;color:#fff;font-size:20px;
+  box-shadow:0 10px 24px rgba(16,185,129,.35);
+}
+.brand strong{display:block;color:#fff;font-size:17px;font-weight:800;letter-spacing:.4px}
+.brand small{color:#8fa6bf;font-size:10px;letter-spacing:1.6px;display:block}
+.nav-label{
+  font-size:10.5px;font-weight:700;color:#6d859f;letter-spacing:1.6px;
+  padding:0 12px;margin:8px 0 8px;
+}
+.nav{display:grid;gap:4px}
+.nav button{
+  position:relative;
+  border:0;background:transparent;color:#b4c6d8;
+  width:100%;padding:11px 13px;border-radius:12px;
+  text-align:left;display:flex;gap:12px;align-items:center;
+  cursor:pointer;font-size:13.5px;font-weight:500;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav button.active{
+  background:linear-gradient(90deg,rgba(16,185,129,.22),rgba(16,185,129,.06));
+  color:#fff;font-weight:600;
+  box-shadow:inset 0 0 0 1px rgba(52,211,153,.28);
+}
+.nav button.active::before{
+  content:"";position:absolute;left:0;top:9px;bottom:9px;width:3.5px;
+  border-radius:0 4px 4px 0;background:#34d399;
+}
+.nav .ico{width:20px;text-align:center;font-size:16px;opacity:.9}
+.side-bottom{
+  margin-top:auto;border-top:1px solid rgba(255,255,255,.08);
+  padding:16px 10px 0;font-size:12px;color:#8fa6bf;line-height:1.7;
+}
+.side-chip{
+  display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+  padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06);
+  color:#cbd5e1;font-size:11px;
+}
+
+/* Main */
+.main{flex:1;min-width:0;padding:28px 36px 56px;max-width:1440px;margin:0 auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;gap:16px;flex-wrap:wrap}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:11px;color:var(--green);font-weight:700;letter-spacing:1.4px;
+}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green-bright);box-shadow:0 0 0 4px var(--green-ring)}
+.topbar h1{font-size:28px;font-weight:750;margin:4px 0 0;letter-spacing:-.02em;line-height:1.2}
+.top-actions{display:flex;gap:10px;align-items:center}
+.pill{
+  border:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:blur(8px);
+  border-radius:999px;padding:8px 14px;font-size:12.5px;color:var(--muted);font-weight:500;
+  display:flex;align-items:center;gap:7px;
+}
+.pill .dot-live{width:7px;height:7px;border-radius:50%;background:#f59e0b}
+.avatar{
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,#d1fae5,#a7f3d0);
+  color:#065f46;display:grid;place-items:center;font-weight:800;font-size:13px;
+  border:1px solid rgba(5,150,105,.2);
+}
+
+.notice{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+  background:linear-gradient(90deg,#fffbeb,#fef3c7 140%);
+  border:1px solid #fde68a;color:#78350f;
+  border-radius:14px;padding:12px 16px;font-size:13px;line-height:1.65;margin-bottom:22px;
+}
+.notice.collapsed .notice-body{display:none}
+.notice-toggle{
+  border:0;background:rgba(120,53,15,.08);color:#78350f;
+  border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:600;cursor:pointer;flex-shrink:0;
+}
+
+.page{display:none;animation:fadeIn .22s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;margin:28px 0 14px;gap:12px;flex-wrap:wrap}
+.section-head h2{font-size:18px;font-weight:700;margin:0;letter-spacing:-.01em}
+.section-head p{font-size:12.5px;color:var(--subtle);margin:3px 0 0}
+
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.card:hover{border-color:#cbd5e1}
+
+.stat{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.stat .label{font-size:13px;color:var(--muted);font-weight:500}
+.stat .value{font-size:32px;font-weight:800;margin-top:8px;letter-spacing:-.03em;line-height:1.05}
+.stat .sub{font-size:12px;color:var(--subtle);margin-top:6px}
+.stat-icon{
+  width:42px;height:42px;border-radius:13px;flex-shrink:0;
+  display:grid;place-items:center;background:var(--blue-bg);color:var(--blue);font-size:18px;
+}
+.stat-icon.g{background:var(--green-bg);color:var(--green)}
+.stat-icon.a{background:var(--amber-bg);color:var(--amber)}
+
+.green{color:var(--green)}.amber{color:var(--amber)}.red{color:var(--red)}
+
+.overview{grid-template-columns:1.35fr 1fr;margin-top:16px}
+.status-card{
+  display:flex;align-items:center;gap:18px;
+  background:linear-gradient(135deg,#ffffff 55%,#f0fdf4 100%);
+  border-color:#bbf7d0;
+}
+.shield{
+  width:62px;height:62px;border-radius:20px;flex-shrink:0;
+  background:linear-gradient(135deg,#10b981,#059669);color:#fff;
+  display:grid;place-items:center;font-size:28px;
+  box-shadow:0 12px 24px rgba(16,185,129,.25);
+}
+.status-card h3{margin:0 0 4px;font-size:18px;font-weight:700}
+.status-card p{margin:0;color:var(--muted);font-size:13px}
+.status-tag{
+  margin-left:auto;background:var(--green-bg);color:var(--green);
+  border:1px solid #a7f3d0;padding:7px 12px;border-radius:999px;
+  font-size:11.5px;font-weight:700;letter-spacing:.4px;white-space:nowrap;
+}
+
+.mini-bars{display:flex;align-items:flex-end;gap:8px;height:58px;margin-top:14px}
+.mini-bars span{
+  flex:1;background:linear-gradient(180deg,#34d399,#a7f3d0);
+  border-radius:7px 7px 3px 3px;transition:transform .2s ease;
+}
+.mini-bars span:hover{transform:scaleY(1.08);transform-origin:bottom}
+
+.device-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.device{position:relative;overflow:hidden}
+.device::after{
+  content:"";position:absolute;inset:0 0 auto 0;height:3px;
+  background:var(--green-bright);opacity:.55;
+}
+.device.is-warn::after{background:#f59e0b;opacity:.9}
+.device.is-bad::after{background:#ef4444;opacity:.9}
+.device-top{display:flex;justify-content:space-between;align-items:center}
+.device-icon{
+  width:42px;height:42px;border-radius:13px;
+  background:var(--panel-soft);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:20px;
+}
+.device h3{font-size:15.5px;font-weight:700;margin:14px 0 2px}
+.device small{font-size:12.5px;color:var(--subtle);display:block}
+.state{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;margin-top:14px;
+}
+.state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok{color:var(--green);background:var(--green-bg)}
+.warn{color:var(--amber);background:var(--amber-bg)}
+.bad{color:var(--red);background:var(--red-bg)}
+
+/* Table */
+.table-wrap{overflow:auto;padding:4px}
+.table{width:100%;border-collapse:collapse;font-size:13.5px}
+.table th{
+  text-align:left;color:var(--subtle);font-weight:700;font-size:11.5px;
+  letter-spacing:.6px;text-transform:uppercase;
+  padding:13px 14px;border-bottom:1px solid var(--line);background:var(--panel-soft);
+}
+.table td{padding:14px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.table tbody tr:hover td{background:#f8fafc}
+.table tr:last-child td{border-bottom:0}
+.device-name{font-weight:650;color:var(--ink)}
+.muted{color:var(--subtle)}
+
+/* Buttons & Inputs */
+.btn{
+  border:0;background:linear-gradient(135deg,#10b981,#059669);color:#fff;
+  border-radius:11px;padding:10px 16px;font-size:13px;font-weight:650;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  box-shadow:0 6px 16px rgba(5,150,105,.22);
+  transition:transform .15s ease,filter .15s ease;
+}
+.btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn.secondary{
+  background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;
+}
+.btn.secondary:hover{background:var(--panel-soft);border-color:#cbd5e1}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #fecaca;box-shadow:none;padding:7px 12px;font-size:12.5px}
+.btn.danger:hover{background:var(--red-bg)}
+
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar input,.toolbar select{
+  border:1px solid var(--line);border-radius:11px;padding:9px 13px;
+  background:#fff;color:var(--ink);font-size:13px;
+}
+
+/* Charts & Alerts */
+.chart-card{min-height:280px;display:flex;flex-direction:column}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chart-head h3{font-size:15.5px;font-weight:700;margin:0}
+.chart{position:relative;width:100%;height:190px;margin-top:16px;flex:1}
+.chart svg{width:100%;height:100%;overflow:visible}
+.chart-tip{
+  position:fixed;pointer-events:none;z-index:20;
+  background:#0f172a;color:#fff;padding:7px 11px;border-radius:9px;
+  font-size:12px;font-weight:600;box-shadow:var(--shadow-lg);display:none;
+}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--subtle);margin-top:12px;flex-wrap:wrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+.alert-item{display:flex;gap:14px;padding:15px 4px;border-bottom:1px solid var(--line)}
+.alert-item:last-child{border:0}
+.alert-symbol{
+  width:40px;height:40px;flex-shrink:0;border-radius:12px;
+  display:grid;place-items:center;background:var(--green-bg);color:var(--green);font-weight:700;
+}
+.alert-symbol.redbg{background:var(--amber-bg);color:var(--amber)}
+.alert-item h4{margin:0;font-size:14.5px;font-weight:700}
+.alert-item p{margin:4px 0 6px;color:var(--muted);font-size:13px;line-height:1.6}
+.alert-item time{font-size:12px;color:var(--subtle)}
+
+.health-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.health-row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px 0;border-bottom:1px solid #f1f5f9;font-size:13.5px;
+}
+.health-row:last-child{border:0}
+.tag{
+  font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;
+  background:var(--green-bg);color:var(--green);white-space:nowrap;
+}
+.tag.off{background:var(--amber-bg);color:var(--amber)}
+.empty{padding:36px 16px;text-align:center;color:var(--subtle);font-size:13.5px}
+
+/* Modal & Toast */
+.modal-back{
+  display:none;position:fixed;inset:0;background:rgba(15,23,42,.52);
+  backdrop-filter:blur(4px);z-index:30;align-items:center;justify-content:center;padding:20px;
+}
+.modal-back.show{display:flex}
+.modal{
+  background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:24px;width:min(440px,100%);box-shadow:var(--shadow-lg);
+}
+.modal h3{margin:0 0 16px;font-size:18px;font-weight:750}
+.field{display:grid;gap:6px;margin:13px 0}
+.field label{font-size:12.5px;font-weight:600;color:var(--muted)}
+.field input,.field select{border:1px solid var(--line);padding:11px 13px;border-radius:11px;font-size:13.5px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+
+.toast{
+  position:fixed;right:24px;bottom:24px;
+  background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;
+  font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);
+  display:none;z-index:40;border:1px solid rgba(255,255,255,.12);
+}
+.toast.show{display:flex;align-items:center;gap:8px;animation:fadeIn .2s ease}
+
+/* Responsive */
+@media(max-width:1100px){
+  .stats,.device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .overview{grid-template-columns:1fr}
+  .health-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .app{display:block}
+  .sidebar{
+    width:auto;height:auto;position:sticky;top:0;z-index:20;
+    padding:12px 14px 10px;border-right:0;border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .brand{padding:0 4px 10px}
+  .side-bottom,.nav-label{display:none}
+  .nav{display:flex;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{width:auto;white-space:nowrap;padding:9px 12px;font-size:12.5px}
+  .nav button.active::before{display:none}
+  .main{padding:20px 16px 44px}
+  .topbar h1{font-size:23px}
+  .top-actions .pill{display:none}
+  .health-grid{grid-template-columns:1fr}
+  .status-card{flex-wrap:wrap}
+  .status-tag{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brandmark">⌂</div>
+      <div><strong>SAFE-HOME</strong><small>SMART SAFETY SYSTEM</small></div>
+    </div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav" aria-label="เมนูหลัก">
+      <button class="active" data-page="dashboard"><span class="ico">▦</span> ภาพรวม</button>
+      <button data-page="devices"><span class="ico">▣</span> อุปกรณ์</button>
+      <button data-page="monitor"><span class="ico">⌁</span> ตรวจวัด</button>
+      <button data-page="alerts"><span class="ico">♧</span> แจ้งเตือน</button>
+      <button data-page="analytics"><span class="ico">▥</span> วิเคราะห์ข้อมูล</button>
+      <button data-page="system"><span class="ico">⚙</span> สุขภาพระบบ</button>
+    </nav>
+    <div class="side-bottom">
+      SAFE-HOME IoT · Prototype v0.1<br>
+      <span class="side-chip">● โหมดข้อมูลตัวอย่าง</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">SMART ELECTRICAL SAFETY</div>
+        <h1 id="pageTitle">ภาพรวมความปลอดภัย</h1>
+      </div>
+      <div class="top-actions">
+        <div class="pill"><span class="dot-live"></span> Demo mode · ข้อมูลจำลอง</div>
+        <div class="avatar" title="SAFE-HOME">SH</div>
+      </div>
+    </header>
+
+    <div class="notice" id="demoNotice">
+      <div class="notice-body">
+        <strong>โหมดสาธิต:</strong> ตัวเลขและสถานะทั้งหมดเป็นข้อมูลสมมติเพื่อรอเชื่อมต่อเซนเซอร์จริงภายหลัง เว็บไซต์นี้ไม่ใช่อุปกรณ์ตรวจจับหรือรับรองความปลอดภัยทางไฟฟ้า
+      </div>
+      <button class="notice-toggle" onclick="toggleNotice()">ย่อ</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="dashboard">
+      <div class="grid stats">
+        <div class="card stat">
+          <div><div class="label">อุปกรณ์ที่ลงทะเบียน</div><div class="value" id="totalCount">04</div><div class="sub">รายการในระบบ</div></div>
+          <div class="stat-icon">▣</div>
+        </div>
+        <div class="card stat">
+          <div><div class="label">สถานะปกติ (ตัวอย่าง)</div><div class="value green" id="normalCount">03</div><div class="sub">จากอุปกรณ์ทั้งหมด</div></div>
+          <div class="stat-icon g">✓</div>
+        </div>
+        <div class="card stat">
+          <div><div class="label">ต้องตรวจสอบ</div><div class="value amber" id="warningCount">01</div><div class="sub">สถานะจำลอง</div></div>
+          <div class="stat-icon a">!</div>
+        </div>
+        <div class="card stat">
+          <div><div class="label">เซนเซอร์ออฟไลน์</div><div class="value" id="offlineCount">00</div><div class="sub">การเชื่อมต่อจำลอง</div></div>
+          <div class="stat-icon">⌁</div>
+        </div>
+      </div>
+
+      <div class="grid overview">
+        <div class="card status-card">
+          <div class="shield">⌑</div>
+          <div>
+            <h3>ระบบเฝ้าระวังพร้อมทำงาน</h3>
+            <p>ข้อมูลตัวอย่าง ณ 01 ม.ค. 2027 · 13:45 น.</p>
+          </div>
+          <span class="status-tag">DEMO NORMAL</span>
+        </div>
+        <div class="card">
+          <div class="label">ความพร้อมในการรับข้อมูล</div>
+          <div class="value" style="font-size:26px;margin-top:6px">98.5<span style="font-size:14px;font-weight:600;color:var(--subtle)">%</span></div>
+          <div class="sub">ค่าจำลอง — เปลี่ยนเป็นค่าจริงเมื่อเชื่อมต่ออุปกรณ์</div>
+          <div class="mini-bars" aria-hidden="true">
+            <span style="height:45%"></span><span style="height:65%"></span><span style="height:52%"></span>
+            <span style="height:80%"></span><span style="height:67%"></span><span style="height:92%"></span>
+            <span style="height:75%"></span><span style="height:100%"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div><h2>อุปกรณ์ที่กำลังเฝ้าระวัง</h2><p>ภาพรวมสถานะของแต่ละอุปกรณ์</p></div>
+        <button class="btn secondary" onclick="showPage('devices')">จัดการอุปกรณ์ →</button>
+      </div>
+      <div class="grid device-grid" id="deviceCards"></div>
+
+      <div class="section-head">
+        <div><h2>เหตุการณ์ล่าสุด</h2><p>รายการแจ้งเตือนตัวอย่าง</p></div>
+        <button class="btn secondary" onclick="showPage('alerts')">ดูทั้งหมด →</button>
+      </div>
+      <div class="card" id="recentAlerts"></div>
+    </section>
+
+    <!-- DEVICES -->
+    <section class="page" id="devices">
+      <div class="section-head">
+        <div><h2>รายการอุปกรณ์</h2><p>เพิ่มและจัดการเครื่องใช้ไฟฟ้าที่ต้องการเฝ้าระวัง</p></div>
+        <div class="toolbar">
+          <button class="btn secondary" onclick="resetDevices()">คืนค่าเริ่มต้น</button>
+          <button class="btn" onclick="openModal()">＋ เพิ่มอุปกรณ์</button>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        <table class="table">
+          <thead><tr><th>อุปกรณ์</th><th>DEVICE ID</th><th>ประเภท</th><th>สถานะ</th><th>ข้อมูลล่าสุด</th><th>จัดการ</th></tr></thead>
+          <tbody id="deviceTable"></tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size:12px;margin-top:12px">* รายการที่เพิ่มจะถูกบันทึกไว้ในเบราว์เซอร์ (localStorage) ของเครื่องนี้เพื่อความสะดวกในการทดสอบ</p>
+    </section>
+
+    <!-- MONITOR -->
+    <section class="page" id="monitor">
+      <div class="section-head">
+        <div><h2>Live Monitoring</h2><p>ตัวอย่างข้อมูลเซนเซอร์ — ยังไม่ได้เชื่อมต่อฮาร์ดแวร์จริง</p></div>
+        <div class="toolbar">
+          <select id="monitorDevice" onchange="renderMonitor()"></select>
+          <select id="period" onchange="renderMonitor()">
+            <option value="24h">24 ชั่วโมงล่าสุด</option>
+            <option value="7d">7 วันล่าสุด</option>
+          </select>
+          <button class="btn secondary" onclick="jitterMonitor()">สุ่มค่าตัวอย่าง</button>
+        </div>
+      </div>
+      <div class="grid stats">
+        <div class="card stat"><div><div class="label">Residual signal</div><div class="value" id="mResidual">0.18<span style="font-size:14px;font-weight:600"> mA*</span></div><div class="sub">ค่าจำลองเพื่อทดสอบ UI</div></div><div class="stat-icon g">⌁</div></div>
+        <div class="card stat"><div><div class="label">อุณหภูมิ</div><div class="value" id="mTemp">32.4<span style="font-size:14px;font-weight:600"> °C</span></div><div class="sub">ค่าจำลอง</div></div><div class="stat-icon a">♨</div></div>
+        <div class="card stat"><div><div class="label">กระแสโหลด DC</div><div class="value" id="mCurrent">0.42<span style="font-size:14px;font-weight:600"> A</span></div><div class="sub">เฉพาะชุดทดลองแรงดันต่ำ</div></div><div class="stat-icon">ϟ</div></div>
+        <div class="card stat"><div><div class="label">อัปเดตล่าสุด</div><div class="value" id="mTime" style="font-size:22px">13:45:08</div><div class="sub">เวลาตัวอย่าง</div></div><div class="stat-icon">◷</div></div>
+      </div>
+      <div class="grid overview">
+        <div class="card chart-card">
+          <div class="chart-head"><h3>แนวโน้มสัญญาณตรวจวัด</h3><span class="tag">ตัวอย่าง</span></div>
+          <div class="chart" id="monitorChart"></div>
+          <div class="legend">
+            <span><i class="dot" style="background:#10b981"></i>สัญญาณจำลอง</span>
+            <span>ชี้ที่จุดเพื่อดูค่า · รอเชื่อมต่อข้อมูลจริง</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15.5px;font-weight:700;margin:0 0 6px">รายละเอียดการตรวจวัด</h3>
+          <div class="health-row"><span>Residual signal</span><b class="num" id="dResidual">0.18 mA*</b></div>
+          <div class="health-row"><span>Temperature</span><b class="num" id="dTemp">32.4 °C</b></div>
+          <div class="health-row"><span>Current (DC demo)</span><b class="num" id="dCurrent">0.42 A</b></div>
+          <div class="health-row"><span>Sensor connection</span><span class="tag">เชื่อมต่อ (จำลอง)</span></div>
+          <p class="muted" style="font-size:12px;line-height:1.65;margin-top:12px">* ไม่ใช่ค่ากระแสไฟรั่วจริง และไม่ใช้ประเมินความปลอดภัยของไฟบ้าน</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERTS -->
+    <section class="page" id="alerts">
+      <div class="section-head">
+        <div><h2>ศูนย์แจ้งเตือน</h2><p>เหตุการณ์และคำแนะนำสำหรับการตรวจสอบ</p></div>
+        <div class="toolbar">
+          <select id="alertFilter" onchange="renderAlerts()">
+            <option value="all">ทุกประเภท</option>
+            <option value="warning">ควรตรวจสอบ</option>
+            <option value="system">ระบบ</option>
+          </select>
+        </div>
+      </div>
+      <div class="card" id="alertList"></div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="page" id="analytics">
+      <div class="section-head">
+        <div><h2>วิเคราะห์ข้อมูลย้อนหลัง</h2><p>สถิติจำลองสำหรับวางโครงสร้างรายงาน</p></div>
+        <button class="btn secondary" onclick="exportCSV()">↓ Export CSV</button>
+      </div>
+      <div class="grid stats">
+        <div class="card stat"><div><div class="label">เหตุการณ์ที่บันทึก</div><div class="value">12</div><div class="sub">ตัวเลขสมมติ</div></div><div class="stat-icon a">▤</div></div>
+        <div class="card stat"><div><div class="label">อุปกรณ์ที่มีข้อมูล</div><div class="value" id="aDeviceCount">04</div><div class="sub">ตามรายการปัจจุบัน</div></div><div class="stat-icon">▣</div></div>
+        <div class="card stat"><div><div class="label">ข้อมูลที่จัดเก็บ</div><div class="value">8.4k</div><div class="sub">records · สมมติ</div></div><div class="stat-icon g">▥</div></div>
+        <div class="card stat"><div><div class="label">ช่วงข้อมูล</div><div class="value" style="font-size:24px">30 วัน</div><div class="sub">ช่วงเวลาตัวอย่าง</div></div><div class="stat-icon">◷</div></div>
+      </div>
+      <div class="grid overview">
+        <div class="card chart-card">
+          <div class="chart-head"><h3>จำนวนเหตุการณ์รายวัน</h3><span class="tag">ข้อมูลจำลอง</span></div>
+          <div class="chart" id="barChart"></div>
+          <div class="legend">เหตุการณ์ต่อวัน · ค่าตัวอย่าง ไม่ใช่ผลการทดลอง</div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15.5px;font-weight:700;margin:0 0 6px">สรุปประเภทเหตุการณ์</h3>
+          <div class="health-row"><span>สัญญาณนอกช่วงเฝ้าระวัง</span><b class="num">5</b></div>
+          <div class="health-row"><span>อุณหภูมิสูง</span><b class="num">3</b></div>
+          <div class="health-row"><span>เซนเซอร์ขาดการเชื่อมต่อ</span><b class="num">2</b></div>
+          <div class="health-row"><span>ข้อมูลผิดรูปแบบ</span><b class="num">2</b></div>
+          <p class="muted" style="font-size:12px;margin-top:12px">ตัวเลขทั้งหมดเป็น placeholder เปลี่ยนเป็นผลจากฐานข้อมูลจริงภายหลัง</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYSTEM -->
+    <section class="page" id="system">
+      <div class="section-head">
+        <div><h2>สุขภาพและการเชื่อมต่อระบบ</h2><p>ตรวจสอบว่าอุปกรณ์ตรวจวัดและช่องทางส่งข้อมูลพร้อมใช้งานหรือไม่</p></div>
+      </div>
+      <div class="grid health-grid">
+        <div class="card"><h3 style="font-size:15px;font-weight:700;margin:0 0 8px">Controller</h3><div class="health-row"><span>ESP32</span><span class="tag">Online · Demo</span></div><div class="health-row"><span>Firmware version</span><b>v0.1.0</b></div><div class="health-row"><span>Uptime</span><b>2 วัน 04 ชม.</b></div></div>
+        <div class="card"><h3 style="font-size:15px;font-weight:700;margin:0 0 8px">Connectivity</h3><div class="health-row"><span>Wi-Fi</span><span class="tag">Connected · Demo</span></div><div class="health-row"><span>Cloud sync</span><span class="tag">พร้อม · Demo</span></div><div class="health-row"><span>Last sync</span><b>13:45:08</b></div></div>
+        <div class="card"><h3 style="font-size:15px;font-weight:700;margin:0 0 8px">Data storage</h3><div class="health-row"><span>Local queue</span><b>08 records</b></div><div class="health-row"><span>SD card</span><span class="tag">พร้อม · Demo</span></div><div class="health-row"><span>Sync pending</span><b>0</b></div></div>
+      </div>
+      <div class="section-head">
+        <div><h2>สถานะเซนเซอร์รายช่อง</h2><p>ระบบควรแสดง “ไม่สามารถยืนยันสถานะ” เมื่อไม่มีข้อมูลจากเซนเซอร์</p></div>
+      </div>
+      <div class="card table-wrap">
+        <table class="table">
+          <thead><tr><th>ช่อง</th><th>ผูกกับอุปกรณ์</th><th>Sensor ID</th><th>สถานะ</th><th>ข้อมูลล่าสุด</th></tr></thead>
+          <tbody id="sensorTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-back" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">เพิ่มอุปกรณ์</h3>
+    <div class="field"><label>ชื่ออุปกรณ์</label><input id="newName" placeholder="เช่น เครื่องซักผ้า"></div>
+    <div class="field"><label>ประเภท</label>
+      <select id="newType">
+        <option>เครื่องใช้ไฟฟ้าภายในบ้าน</option>
+        <option>เครื่องทำความเย็น</option>
+        <option>อุปกรณ์ให้แสงสว่าง</option>
+        <option>อุปกรณ์อื่น ๆ</option>
+      </select>
+    </div>
+    <div class="field"><label>Device ID (กำหนดเอง)</label><input id="newId" placeholder="เช่น SH-005"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn" onclick="addDevice()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="chart-tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "safehome_demo_devices_v1";
+const DEFAULT_DEVICES = [
+  {name:"ตู้เย็น",id:"SH-001",type:"เครื่องทำความเย็น",icon:"❄",status:"ปกติ",last:"13:45:08"},
+  {name:"พัดลม",id:"SH-002",type:"เครื่องใช้ไฟฟ้าภายในบ้าน",icon:"✺",status:"ปกติ",last:"13:45:07"},
+  {name:"โทรทัศน์",id:"SH-003",type:"เครื่องใช้ไฟฟ้าภายในบ้าน",icon:"▣",status:"ตรวจสอบ",last:"13:45:05"},
+  {name:"โคมไฟ",id:"SH-004",type:"อุปกรณ์ให้แสงสว่าง",icon:"☼",status:"ปกติ",last:"13:45:08"}
+];
+let devices = loadDevices();
+
+const alerts = [
+  {type:"warning",title:"พบสัญญาณนอกช่วงเฝ้าระวัง",device:"โทรทัศน์",time:"วันนี้ · 13:42 น.",desc:"ตัวอย่างเหตุการณ์จำลอง ระบบบันทึกค่าสัญญาณที่แตกต่างจากช่วงอ้างอิง ควรให้ผู้เชี่ยวชาญตรวจสอบ"},
+  {type:"system",title:"ซิงก์ข้อมูลสำเร็จ",device:"ระบบส่วนกลาง",time:"วันนี้ · 13:30 น.",desc:"ตัวอย่างเหตุการณ์จำลอง ข้อมูลที่พักไว้ถูกส่งไปยังฐานข้อมูลแล้ว"},
+  {type:"system",title:"ระบบเริ่มทำงาน",device:"ESP32 Controller",time:"วันนี้ · 08:00 น.",desc:"ตัวอย่างเหตุการณ์จำลอง Controller เริ่มทำงานและเริ่มส่งข้อมูล"}
+];
+const titles = {
+  dashboard:"ภาพรวมความปลอดภัย",
+  devices:"จัดการอุปกรณ์",
+  monitor:"ตรวจวัดแบบเรียลไทม์",
+  alerts:"ศูนย์แจ้งเตือน",
+  analytics:"วิเคราะห์ข้อมูลย้อนหลัง",
+  system:"สุขภาพระบบ"
+};
+
+function loadDevices(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return DEFAULT_DEVICES.map(d=>({...d}));
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_DEVICES.map(d=>({...d}));
+  }catch{ return DEFAULT_DEVICES.map(d=>({...d})); }
+}
+function saveDevices(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(devices)); }catch{}
+}
+function resetDevices(){
+  devices = DEFAULT_DEVICES.map(d=>({...d}));
+  saveDevices();
+  renderAll();
+  toast("คืนค่าอุปกรณ์เริ่มต้นแล้ว");
+}
+
+function toggleNotice(){
+  const el = document.getElementById("demoNotice");
+  const btn = el.querySelector(".notice-toggle");
+  el.classList.toggle("collapsed");
+  btn.textContent = el.classList.contains("collapsed") ? "แสดง" : "ย่อ";
+}
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+  document.getElementById("pageTitle").textContent = titles[id];
+  if(id==="devices") renderTable();
+  if(id==="monitor") renderMonitor();
+  if(id==="alerts") renderAlerts();
+  if(id==="analytics") renderBarChart();
+  if(id==="system") renderSensors();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function stateClass(s){return s==="ปกติ"?"ok":s==="ตรวจสอบ"?"warn":"bad"}
+function cardTone(s){return s==="ตรวจสอบ"?"is-warn":s==="ปกติ"?"":"is-bad"}
+
+function renderCards(){
+  document.getElementById("deviceCards").innerHTML = devices.map(d=>`
+    <div class="card device ${cardTone(d.status)}">
+      <div class="device-top">
+        <div class="device-icon">${d.icon||"▣"}</div>
+        <span class="muted num" style="font-size:12px;font-weight:600">${escapeHtml(d.id)}</span>
+      </div>
+      <h3>${escapeHtml(d.name)}</h3>
+      <small>${escapeHtml(d.type)}</small>
+      <div><span class="state ${stateClass(d.status)}">${escapeHtml(d.status)}</span></div>
+    </div>
+  `).join("");
+  const normal = devices.filter(d=>d.status==="ปกติ").length;
+  const warn = devices.filter(d=>d.status==="ตรวจสอบ").length;
+  document.getElementById("totalCount").textContent = String(devices.length).padStart(2,"0");
+  document.getElementById("normalCount").textContent = String(normal).padStart(2,"0");
+  document.getElementById("warningCount").textContent = String(warn).padStart(2,"0");
+  document.getElementById("aDeviceCount").textContent = String(devices.length).padStart(2,"0");
+}
+
+function renderTable(){
+  document.getElementById("deviceTable").innerHTML = devices.map((d,i)=>`
+    <tr>
+      <td class="device-name">${escapeHtml(d.name)}</td>
+      <td>${escapeHtml(d.id)}</td>
+      <td>${escapeHtml(d.type)}</td>
+      <td><span class="state ${stateClass(d.status)}">${escapeHtml(d.status)}</span></td>
+      <td>${escapeHtml(d.last)}</td>
+      <td><button class="btn danger" onclick="removeDevice(${i})">ลบ</button></td>
+    </tr>
+  `).join("") || '<tr><td colspan="6" class="empty">ยังไม่มีอุปกรณ์</td></tr>';
+}
+
+function renderSensors(){
+  document.getElementById("sensorTable").innerHTML = devices.map((d,i)=>`
+    <tr>
+      <td>CH-${String(i+1).padStart(2,"0")}</td>
+      <td>${escapeHtml(d.name)}</td>
+      <td>SEN-${String(i+1).padStart(3,"0")}</td>
+      <td><span class="tag">พร้อม · Demo</span></td>
+      <td>${escapeHtml(d.last)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderMonitor(){
+  const sel = document.getElementById("monitorDevice");
+  const prev = sel.value;
+  sel.innerHTML = devices.map(d=>`<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)} (${escapeHtml(d.id)})</option>`).join("");
+  if(devices.some(d=>d.id===prev)) sel.value = prev;
+
+  const period = document.getElementById("period").value;
+  const seed = (sel.selectedIndex + 1) * (period === "7d" ? 1.7 : 1);
+  const pts = [118,104,116,92,102,78,94,72,88,64,74,52].map((v,idx)=>{
+    const adj = Math.max(24, Math.min(155, v + Math.sin(idx + seed) * 10));
+    return Math.round(adj);
+  });
+  drawLineChart(pts, period === "7d" ? "วัน" : "ชม.");
+}
+
+function jitterMonitor(){
+  const now = new Date();
+  const t = now.toTimeString().slice(0,8);
+  const r = (0.12 + Math.random()*0.18).toFixed(2);
+  const temp = (31.0 + Math.random()*3.2).toFixed(1);
+  const cur = (0.35 + Math.random()*0.35).toFixed(2);
+  document.getElementById("mResidual").innerHTML = `${r}<span style="font-size:14px;font-weight:600"> mA*</span>`;
+  document.getElementById("mTemp").innerHTML = `${temp}<span style="font-size:14px;font-weight:600"> °C</span>`;
+  document.getElementById("mCurrent").innerHTML = `${cur}<span style="font-size:14px;font-weight:600"> A</span>`;
+  document.getElementById("mTime").textContent = t;
+  document.getElementById("dResidual").textContent = `${r} mA*`;
+  document.getElementById("dTemp").textContent = `${temp} °C`;
+  document.getElementById("dCurrent").textContent = `${cur} A`;
+  renderMonitor();
+  toast("อัปเดตค่าตัวอย่างแล้ว");
+}
+
+function drawLineChart(pts, unit){
+  const w = 600, h = 180;
+  const step = w / (pts.length - 1);
+  const coords = pts.map((y,i)=>[Math.round(i*step), y]);
+  const line = coords.map((p,i)=>(i===0?"M":"L")+p[0]+","+p[1]).join(" ");
+  const area = `${line} L${w},${h} L0,${h} Z`;
+  const circles = coords.map((p,i)=>{
+    const val = (0.1 + (180 - p[1]) / 320).toFixed(2);
+    return `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#fff" stroke="#059669" stroke-width="2.5"
+      onmouseenter="showTip(event,'จุดที่ ${i+1} ${unit}: ${val} mA*')" onmousemove="moveTip(event)" onmouseleave="hideTip()"/>`;
+  }).join("");
+  document.getElementById("monitorChart").innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#10b981" stop-opacity=".22"/>
+        <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+      </linearGradient></defs>
+      <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4">
+        <path d="M0 30H600M0 75H600M0 120H600M0 165H600"/>
+      </g>
+      <path d="${area}" fill="url(#gArea)"/>
+      <path d="${line}" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      ${circles}
+    </svg>`;
+}
+
+function renderBarChart(){
+  const vals = [3,5,2,6,4,7,5,6];
+  const w = 600, h = 180, max = 8;
+  const bars = vals.map((v,i)=>{
+    const bh = Math.round((v/max)*140);
+    const x = 24 + i*72;
+    const y = 160 - bh;
+    return `<rect x="${x}" y="${y}" width="40" height="${bh}" rx="8" fill="url(#bGrad)"
+      onmouseenter="showTip(event,'วันที่ ${i+1}: ${v} เหตุการณ์')" onmousemove="moveTip(event)" onmouseleave="hideTip()"/>`;
+  }).join("");
+  document.getElementById("barChart").innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <defs><linearGradient id="bGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#10b981"/>
+        <stop offset="100%" stop-color="#6ee7b7"/>
+      </linearGradient></defs>
+      <g stroke="#e2e8f0" stroke-dasharray="4 4">
+        <path d="M0 20H600M0 67H600M0 114H600M0 160H600"/>
+      </g>
+      ${bars}
+    </svg>`;
+}
+
+function showTip(e, text){
+  const el = document.getElementById("tip");
+  el.textContent = text;
+  el.style.display = "block";
+  moveTip(e);
+}
+function moveTip(e){
+  const el = document.getElementById("tip");
+  el.style.left = (e.clientX + 12) + "px";
+  el.style.top = (e.clientY - 34) + "px";
+}
+function hideTip(){ document.getElementById("tip").style.display = "none"; }
+
+function renderAlerts(){
+  const f = document.getElementById("alertFilter")?.value || "all";
+  const list = alerts.filter(a=>f==="all"||a.type===f);
+  document.getElementById("alertList").innerHTML = list.map(a=>`
+    <div class="alert-item">
+      <div class="alert-symbol ${a.type==="warning"?"redbg":""}">${a.type==="warning"?"!":"✓"}</div>
+      <div><h4>${escapeHtml(a.title)}</h4><p>${escapeHtml(a.device)} · ${escapeHtml(a.desc)}</p><time>${escapeHtml(a.time)}</time></div>
+    </div>
+  `).join("") || '<div class="empty">ไม่มีการแจ้งเตือนในหมวดนี้</div>';
+
+  document.getElementById("recentAlerts").innerHTML = alerts.slice(0,2).map(a=>`
+    <div class="alert-item">
+      <div class="alert-symbol ${a.type==="warning"?"redbg":""}">${a.type==="warning"?"!":"✓"}</div>
+      <div><h4>${escapeHtml(a.title)}</h4><p>${escapeHtml(a.device)} · ${escapeHtml(a.time)}</p></div>
+    </div>
+  `).join("");
+}
+
+function openModal(){document.getElementById("modal").classList.add("show");document.getElementById("newName").focus()}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+
+function addDevice(){
+  const name = document.getElementById("newName").value.trim();
+  const id = document.getElementById("newId").value.trim().toUpperCase();
+  const type = document.getElementById("newType").value;
+  if(!name||!id){toast("กรุณากรอกชื่อและ Device ID");return}
+  if(devices.some(d=>d.id===id)){toast("Device ID นี้มีอยู่แล้ว");return}
+  devices.push({name,id,type,icon:"▣",status:"รอข้อมูล",last:"—"});
+  saveDevices();
+  renderAll();
+  closeModal();
+  document.getElementById("newName").value="";
+  document.getElementById("newId").value="";
+  toast("เพิ่มอุปกรณ์เรียบร้อย");
+}
+function removeDevice(i){
+  if(confirm("ต้องการลบอุปกรณ์รายการนี้หรือไม่?")){
+    devices.splice(i,1);
+    saveDevices();
+    renderAll();
+    toast("ลบรายการแล้ว");
+  }
+}
+function toast(t){
+  const el = document.getElementById("toast");
+  el.textContent = t;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>el.classList.remove("show"),2400);
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function exportCSV(){
+  const rows = [["Device","Device ID","Type","Demo status","Last update"],...devices.map(d=>[d.name,d.id,d.type,d.status,d.last])];
+  const csv = rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const blob = new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "safe-home-demo-devices.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("ดาวน์โหลด CSV แล้ว");
+}
+function renderAll(){
+  renderCards();renderAlerts();renderTable();renderSensors();renderMonitor();renderBarChart();
+}
+renderAll();
+</script>
+</body>
+</html>
